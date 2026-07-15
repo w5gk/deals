@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super 1 Foods — Weekly Deals · Jul 15–21, 2026</title>
+<style>
+  :root{
+    --paper:#FCFBF6; --ink:#20281F; --muted:#6E7566;
+    --green:#1E8A3C; --deepgreen:#14602A;
+    --yellow:#FFE45C; --yellowsoft:#FFF6C8;
+    --red:#C0392B; --line:#E4E1D5; --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:'Roboto', -apple-system, 'Segoe UI', Arial, sans-serif;
+    font-size:15px; line-height:1.35; padding-bottom:84px;
+  }
+  .cond{font-family:'Roboto Condensed', sans-serif-condensed, 'Arial Narrow', Arial, sans-serif}
+
+  /* ---------- header ---------- */
+  header{
+    background:var(--deepgreen); color:#fff; padding:14px 14px 12px;
+  }
+  header h1{font-size:21px; letter-spacing:.2px}
+  header h1 .one{color:var(--yellow)}
+  header .dates{font-size:12.5px; opacity:.92; margin-top:2px}
+
+  .toolbar{
+    position:sticky; top:0; z-index:20; background:var(--paper);
+    border-bottom:1px solid var(--line); padding:10px 12px 8px;
+  }
+  .search{
+    width:100%; padding:10px 12px; font-size:16px;
+    border:1.5px solid #C9C5B4; border-radius:10px; background:#fff; color:var(--ink);
+  }
+  .search:focus{outline:2px solid var(--green); outline-offset:1px}
+  .chips{display:flex; gap:6px; overflow-x:auto; padding:9px 0 3px; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto; border:1.5px solid #C9C5B4; background:#fff; color:var(--ink);
+    padding:6px 12px; border-radius:999px; font-size:13px; font-weight:600; cursor:pointer;
+  }
+  .chip.on{background:var(--deepgreen); border-color:var(--deepgreen); color:#fff}
+  .chip:focus-visible{outline:2px solid var(--green); outline-offset:2px}
+  .count{font-size:12px; color:var(--muted); padding:4px 2px 0}
+
+  /* ---------- sections ---------- */
+  main{padding:6px 12px 20px; max-width:640px; margin:0 auto}
+  section{margin-top:18px}
+  .sechead{
+    display:flex; align-items:baseline; justify-content:space-between;
+    border-left:5px solid var(--accent,var(--green));
+    padding:2px 0 2px 9px; margin-bottom:8px;
+  }
+  .sechead h2{font-size:16.5px; text-transform:uppercase; letter-spacing:.4px}
+  .sechead .sub{font-size:11.5px; color:var(--muted); text-align:right; max-width:46%}
+
+  /* ---------- item rows ---------- */
+  .item{
+    display:flex; align-items:center; gap:10px;
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:10px 12px; margin-bottom:7px; cursor:pointer;
+  }
+  .item:focus-visible{outline:2px solid var(--green); outline-offset:2px}
+  .item.coupon{
+    background:var(--yellowsoft); border:1.5px dashed #C9A227;
+  }
+  .item.checked{background:#EAF6EC; border:1.5px solid var(--green)}
+  .item.coupon.checked{background:#EAF6EC}
+  .check{
+    flex:0 0 22px; height:22px; width:22px; border-radius:6px;
+    border:2px solid #B9B49F; display:flex; align-items:center; justify-content:center;
+    font-size:14px; color:#fff; background:#fff;
+  }
+  .checked .check{background:var(--green); border-color:var(--green)}
+  .info{flex:1 1 auto; min-width:0}
+  .name{font-weight:700; font-size:14.5px}
+  .detail{font-size:12px; color:var(--muted); margin-top:1px}
+  .badges{display:flex; flex-wrap:wrap; gap:4px; margin-top:5px}
+  .badge{
+    font-size:10px; font-weight:800; letter-spacing:.3px; text-transform:uppercase;
+    padding:2px 6px; border-radius:4px; background:#EEEBDD; color:#5B6152;
+  }
+  .badge.coup{background:var(--yellow); color:#5B4A00}
+  .badge.buy{background:var(--red); color:#fff}
+  .badge.save{background:#DFF2E3; color:var(--deepgreen)}
+
+  /* flyer-style price */
+  .price{flex:0 0 auto; text-align:right; color:var(--green); line-height:1}
+  .price .big{font-size:29px; font-weight:800; letter-spacing:-.5px}
+  .price .cents{font-size:15px; font-weight:800; vertical-align:top; position:relative; top:1px}
+  .price .unit{display:block; font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-top:2px}
+  .price .reg{display:block; font-size:10.5px; color:#9A957F; text-decoration:line-through; margin-top:2px}
+
+  .empty{color:var(--muted); text-align:center; padding:28px 0; display:none}
+
+  /* ---------- list total bar ---------- */
+  .totalbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:30;
+    background:var(--deepgreen); color:#fff;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    box-shadow:0 -3px 10px rgba(0,0,0,.15);
+    transform:translateY(110%); transition:transform .2s ease;
+  }
+  .totalbar.show{transform:translateY(0)}
+  @media (prefers-reduced-motion:reduce){.totalbar{transition:none}}
+  .totalbar .lbl{font-size:12.5px; opacity:.9}
+  .totalbar .amt{font-size:22px; font-weight:800}
+  .totalbar button{
+    background:var(--yellow); color:#3D3200; border:none; border-radius:8px;
+    padding:8px 14px; font-weight:800; font-size:13px; cursor:pointer;
+  }
+  footer{padding:18px 16px 8px; font-size:11px; color:var(--muted); text-align:center; max-width:640px; margin:0 auto}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="cond">SUPER <span class="one">1</span> FOODS · WEEKLY DEALS</h1>
+  <div class="dates">Wed <b>Jul 15</b> – Tue <b>Jul 21, 2026</b> · Alexandria &amp; Pineville, LA</div>
+</header>
+
+<div class="toolbar">
+  <input id="q" class="search" type="search" placeholder="Search deals… (e.g. shrimp, cereal, 97)" aria-label="Search deals">
+  <div class="chips" id="chips" role="tablist" aria-label="Filter by category"></div>
+  <div class="count" id="count"></div>
+</div>
+
+<main id="list"></main>
+<div class="empty" id="empty">No deals match that search.</div>
+
+<div class="totalbar" id="totalbar" aria-live="polite">
+  <div>
+    <div class="lbl" id="tlbl">0 items on your list</div>
+    <div class="amt" id="tamt">$0.00</div>
+  </div>
+  <button id="clear">Clear list</button>
+</div>
+
+<footer>
+  Tap any item to add it to your list — the total estimates <b>per-lb items at 1 lb</b> and multi-buy deals at 1 unit.
+  97¢ coupon items are the <b>final price with the in-store coupon</b>. Produce marked ★ is good through Jul 28.
+  All items subject to availability; see store for full terms.
+</footer>
+
+<script>
+const CATS = [
+  {id:'coupon',   name:'97¢ Coupon Sale', accent:'#C9A227', sub:'In-store coupon · final price shown'},
+  {id:'meat',     name:'Meat & Seafood',  accent:'#C0392B', sub:''},
+  {id:'produce',  name:'Produce',         accent:'#1E8A3C', sub:'★ = price good through Jul 28'},
+  {id:'dairy',    name:'Dairy & Frozen',  accent:'#2E7FA3', sub:''},
+  {id:'pantry',   name:'Pantry & Snacks', accent:'#D07A2E', sub:''},
+  {id:'drinks',   name:'Drinks',          accent:'#6A4FA3', sub:''},
+  {id:'deli',     name:'Deli & Bakery',   accent:'#8A5A2B', sub:''},
+  {id:'household',name:'Household & Pet', accent:'#5C6670', sub:''},
+  {id:'alcohol',  name:'Beer & Wine (21+)',accent:'#7A7466', sub:''}
+];
+
+// p = price used for list total; disp = special price text; u = 'lb'|'ea'|''
+const ITEMS = [
+// ---- 97¢ coupon sale ----
+{c:'coupon',n:"Taylor Farms Garden Salad",d:"12 oz",p:.97,reg:1.77,lim:4,coup:1},
+{c:'coupon',n:"Super 1 Bread or Buns",d:"Bread 20 oz · hot dog/hamburger buns 8 ct",p:.97,reg:1.97,lim:2,coup:1},
+{c:'coupon',n:"Skinner Pasta",d:"12 oz",p:.97,reg:1.47,lim:4,coup:1},
+{c:'coupon',n:"Hunt's or Ro-Tel Tomatoes / Hunt's Sauce",d:"10–15 oz",p:.97,reg:1.47,lim:4,coup:1},
+{c:'coupon',n:"Totino's Party Pizza",d:"Selected · 9.8–10.9 oz",p:.97,reg:1.97,lim:5,coup:1},
+{c:'coupon',n:"Brookshire's Frozen Vegetables",d:"Selected · 10–12 oz",p:.97,reg:1.97,lim:5,coup:1},
+{c:'coupon',n:"Fast Bites Chicken Sandwich / Cheeseburger",d:"Selected · 4.6–5 oz",p:.97,reg:1.97,lim:5,coup:1},
+{c:'coupon',n:"Tampico Freezer Pops",d:"8 ct",p:.97,reg:1.27,lim:3,coup:1},
+{c:'coupon',n:"Idahoan Potatoes",d:"4–4.1 oz",p:.97,reg:1.47,lim:4,coup:1},
+{c:'coupon',n:"Tony Chachere's Dinner / Rice / Base Mix",d:"4–8 oz",p:.97,reg:1.47,lim:4,coup:1},
+{c:'coupon',n:"Crunch 'n Munch Popcorn",d:"3.5 oz",p:.97,reg:1.27,lim:5,coup:1},
+{c:'coupon',n:"Chef Boyardee Pasta",d:"7.5–15 oz",p:.97,reg:1.27,lim:5,coup:1},
+{c:'coupon',n:"Michelina's Entrees / Appetizers",d:"Selected · 4.5–8.5 oz",p:.97,reg:1.47,lim:5,coup:1},
+{c:'coupon',n:"Brookshire's Biscuits",d:"Buttermilk or homestyle · 10 ct",p:.97,reg:1.47,lim:5,coup:1},
+{c:'coupon',n:"Brookshire's Beans / Blackeye Peas",d:"16 oz",p:.97,reg:1.27,lim:5,coup:1},
+{c:'coupon',n:"Ranch Style Beans",d:"15 oz",p:.97,reg:1.27,lim:4,coup:1},
+{c:'coupon',n:"Dannon Yogurt (Light+Fit / Oikos)",d:"4.5–5.3 oz",p:.97,reg:1.47,lim:5,coup:1},
+{c:'coupon',n:"Rice-A-Roni / Pasta-Roni",d:"4.3–7.2 oz",p:.97,reg:1.47,lim:4,coup:1},
+{c:'coupon',n:"Jell-O Gelatin / Pudding Cups",d:"4 ct",p:1.97,reg:2.97,lim:2,coup:1},
+{c:'coupon',n:"Kraft Dressings",d:"16 oz",p:2.77,reg:3.27,lim:3,coup:1},
+{c:'coupon',n:"Coffee Mate Creamer (value size)",d:"30–35.3 oz",p:5.47,reg:7.47,lim:5,coup:1},
+{c:'coupon',n:"Premier Protein Shakes",d:"4 ct",p:8.97,reg:9.97,lim:1,coup:1},
+
+// ---- meat & seafood ----
+{c:'meat',n:"Pork Butt Roast (Hormel, frozen)",d:"Always Tender",p:1.47,u:'lb',lim:2},
+{c:'meat',n:"Super 1 Chicken Wings",d:"100% natural · value pack",p:1.97,u:'lb',lim:2},
+{c:'meat',n:"Frozen Half Pork Loin (Hormel)",d:"Always Tender",p:2.47,u:'lb'},
+{c:'meat',n:"Boston Butt / Pork Steak / Country Ribs",d:"Super pack · boneless",p:2.97,u:'lb'},
+{c:'meat',n:"80/20 Ground Beef",d:"Sold in 3 lb roll",p:3.97,u:'lb',lim:2},
+{c:'meat',n:"Boneless Pork Chops",d:"Thick cut, tenderized, breakfast or butterfly",p:3.97,u:'lb'},
+{c:'meat',n:"Large Raw Gulf Shrimp",d:"31–40 ct/lb · 2 lb bag · Louisiana caught",p:6.97,u:'lb',lim:2},
+{c:'meat',n:"Guidry's Catfish Fillets",d:"IQF · sold in 4 lb box",p:6.97,u:'lb'},
+{c:'meat',n:"Angus Ground Chuck Patties 80/20",d:"",p:7.97,u:'lb'},
+{c:'meat',n:"T-Bone Steak Super Pack",d:"USDA Choice",p:8.97,u:'lb',lim:2},
+{c:'meat',n:"Bar-S Franks",d:"12 oz · excludes beef",p:.97},
+{c:'meat',n:"Bob Evans Sides / Natural Choice Lunchmeat",d:"Sides 28–32 oz · lunchmeat 6–8 oz",p:4.47},
+{c:'meat',n:"Natchitoches Meat Pies",d:"Original · 4 ct",p:5.97},
+{c:'meat',n:"Down Home Smoked Sausage",d:"24 oz",p:6.97},
+{c:'meat',n:"Hormel Pork Loin Filet / Tenderloin",d:"18.4–24 oz",p:6.97},
+{c:'meat',n:"Boudreaux's Crawfish Tail Meat",d:"Fully cooked · 12 oz",p:6.97},
+{c:'meat',n:"XL Cooked Shrimp, tail-on",d:"26–30 ct/lb · 16 oz pkg · IQF",p:8.97},
+
+// ---- produce ----
+{c:'produce',n:"Small Limes",d:"Each",p:.20,disp:"5/$1"},
+{c:'produce',n:"Fresh Cucumbers ★",d:"Each · thru Jul 28",p:.50,disp:"2/$1"},
+{c:'produce',n:"Bell Peppers (red / orange / golden)",d:"Each",p:.97},
+{c:'produce',n:"White Onions ★",d:"Thru Jul 28",p:.97,u:'lb'},
+{c:'produce',n:"Tomatillos",d:"",p:1.27,u:'lb'},
+{c:'produce',n:"Serrano Peppers",d:"",p:1.27,u:'lb'},
+{c:'produce',n:"Red or Black Plums",d:"",p:1.77,u:'lb'},
+{c:'produce',n:"Tomatoes on the Vine ★",d:"Thru Jul 28",p:1.77,u:'lb'},
+{c:'produce',n:"Taylor Farms Shredded Lettuce / Coleslaw",d:"8–14 oz",p:1.77},
+{c:'produce',n:"Large CA Yellow Nectarines",d:"",p:1.97,u:'lb'},
+{c:'produce',n:"Watermelon Slices",d:"Tray pack",p:1.97,u:'lb'},
+{c:'produce',n:"Russet Potatoes",d:"5 lb bag · U.S. No. 1",p:2.77},
+{c:'produce',n:"Yellow Onions",d:"3 lb bag",p:2.97},
+{c:'produce',n:"Fresh Blueberries",d:"Pint",p:2.97},
+{c:'produce',n:"Gum Drops or Green Seedless Grapes",d:"Premium",p:3.77,u:'lb'},
+
+// ---- dairy & frozen ----
+{c:'dairy',n:"Banquet Pot Pies / Fruit Pies",d:"Selected · 7 oz",p:.97},
+{c:'dairy',n:"Brookshire's Cheese",d:"Chunk, shredded or sliced · 6–8 oz",p:1.67},
+{c:'dairy',n:"Brookshire's Cream Cheese",d:"Original or spread · 8 oz",p:1.67},
+{c:'dairy',n:"Brookshire's Sour Cream / Cottage Cheese",d:"16 oz",p:1.97},
+{c:'dairy',n:"Blue Bell Ice Cream",d:"Pint · selected",p:2.47},
+{c:'dairy',n:"Goldenbrook Ice Cream / Sherbet",d:"48 oz · selected",p:3.97},
+{c:'dairy',n:"Brookshire's Orange Juice",d:"52 oz",p:3.97},
+{c:'dairy',n:"Chobani Greek Yogurt / Coffee Creamer",d:"Yogurt 4 ct · creamer 24 oz",p:4.47},
+{c:'dairy',n:"Red Baron Pizza",d:"Selected · 15.77–23.45 oz",p:4.47},
+{c:'dairy',n:"Totino's Pizza Rolls",d:"50 ct · selected",p:4.97},
+
+// ---- pantry & snacks ----
+{c:'pantry',n:"Kraft Mac & Cheese",d:"5.5–7.25 oz",p:.97},
+{c:'pantry',n:"Theater Box Candy",d:"3.5–4.25 oz",p:.97},
+{c:'pantry',n:"Armour / Libby's Vienna Sausage",d:"4.6 oz",p:.97},
+{c:'pantry',n:"Crav'n Flavor Snack Crackers",d:"7.5–14.4 oz",p:1.87},
+{c:'pantry',n:"Frito Lay Dips / Fritos / Ruffles",d:"Dips 8.5–9 oz · chips 5.5–10 oz",p:2.27,buy:3},
+{c:'pantry',n:"Pringles Party Stack / Mingles",d:"6.8–7.16 oz · Mingles 5.5 oz",p:2.47},
+{c:'pantry',n:"Doritos / Smartfood Popcorn",d:"4.5–10.75 oz",p:2.67,buy:2},
+{c:'pantry',n:"Nabisco Chips Ahoy! / Ritz Chips",d:"6.75–13 oz",p:2.97},
+{c:'pantry',n:"Brookshire's Canola Oil",d:"48 oz",p:2.97},
+{c:'pantry',n:"Kellogg's Cereal (family size)",d:"Selected · 15.6–25 oz",p:3.97},
+
+// ---- drinks ----
+{c:'drinks',n:"Brookshire's Blast! Soda",d:"2 liter · selected",p:.97},
+{c:'drinks',n:"Faygo / Clear Fruit Water",d:"20 oz",p:.97},
+{c:'drinks',n:"Brookshire's Apple Juice / Cider",d:"48–64 oz",p:1.97},
+{c:'drinks',n:"Hawaiian Punch",d:"Gallon · selected",p:2.47},
+{c:'drinks',n:"SunnyD Punch",d:"Gallon",p:2.97},
+{c:'drinks',n:"Powerade Sports Drink",d:"8 pk / 20 oz bottles",p:3.97,lim:3},
+{c:'drinks',n:"Super 1 Purified Water",d:"40 pk / 16.9 oz",p:4.97},
+{c:'drinks',n:"Coca-Cola / Dr Pepper / Pepsi / 7UP",d:"8 pk bottles or 12 pk cans",p:5.97,buy:3},
+{c:'drinks',n:"Brookshire's Coffee (single serve)",d:"36 ct",p:12.97},
+
+// ---- deli & bakery ----
+{c:'deli',n:"Fresh Baked Italian Bread",d:"Each",p:3.47},
+{c:'deli',n:"Fresh Baked Cinnamon Rolls",d:"Cream cheese or vanilla · 4 ct",p:4.97},
+{c:'deli',n:"Dietz & Watson Premium Deli Cheese",d:"Selected",p:7.97,u:'lb'},
+{c:'deli',n:"Southern Fried Fish",d:"Hot or cold",p:7.97,u:'lb'},
+{c:'deli',n:"Dietz & Watson Premium Deli Turkey",d:"Selected",p:9.97,u:'lb'},
+
+// ---- household & pet ----
+{c:'household',n:"Simply Done Tissue / Paper Towels",d:"Tissue 6 mega or 576 ct · towels 4 dbl",p:6.97},
+{c:'household',n:"Tide / Gain / Downy Laundry",d:"Selected varieties & sizes",p:7.97,reg:12.97,lim:1,coup:1},
+{c:'household',n:"Bounty Towels / Charmin Tissue",d:"6 triple-plus rolls or 12 mega rolls",p:16.97,reg:19.97,lim:1,coup:1},
+{c:'household',n:"Luvs Big Pack Diapers",d:"Selected varieties & sizes",p:18.97},
+{c:'household',n:"Pure Harmony Cat / Dog Food",d:"11–16 lb or variety 12 ct",p:21.97},
+
+// ---- beer & wine ----
+{c:'alcohol',n:"90+ Cellars / Chop House Wine",d:"750 ml · selected",p:10.97},
+{c:'alcohol',n:"Barefoot Wine",d:"1.5 L · selected",p:11.97},
+{c:'alcohol',n:"Miller Lite / Bud / Coors",d:"12 pk · 12–16 oz",p:13.57},
+{c:'alcohol',n:"Black Box Wine",d:"3 L box · selected",p:15.97},
+{c:'alcohol',n:"Cayman Jack / White Claw / Truly",d:"12 pk · 12 oz cans",p:16.57},
+{c:'alcohol',n:"La Marca Prosecco",d:"750 ml",p:16.97},
+{c:'alcohol',n:"Michelob Ultra",d:"18 pk · 12 oz",p:20.47},
+{c:'alcohol',n:"Busch / Keystone Light / Natural Light",d:"30 pk · 12 oz cans",p:21.57},
+{c:'alcohol',n:"Coronita Extra / Dos Equis",d:"24 pk · 7 oz",p:22.47}
+];
+
+ITEMS.forEach((it,i)=>{it.id=i; it.checked=false});
+let activeCat='all';
+
+const $=s=>document.querySelector(s);
+
+function priceHTML(it){
+  let core;
+  if(it.disp){ core='<span class="big">'+it.disp+'</span>'; }
+  else{
+    const d=Math.floor(it.p), c=Math.round((it.p-d)*100).toString().padStart(2,'0');
+    core = d>0 ? '<span class="big">'+d+'</span><span class="cents">'+c+'</span>'
+               : '<span class="big">'+c+'¢</span>';
+  }
+  const unit = it.u==='lb' ? '<span class="unit">per lb</span>' : '';
+  const reg  = it.reg ? '<span class="reg">reg $'+it.reg.toFixed(2)+'</span>' : '';
+  return core+unit+reg;
+}
+function badgesHTML(it){
+  let b='';
+  if(it.coup) b+='<span class="badge coup">Coupon</span>';
+  if(it.buy)  b+='<span class="badge buy">Buy '+it.buy+'</span>';
+  if(it.lim)  b+='<span class="badge">Limit '+it.lim+'</span>';
+  if(it.reg){ const pct=Math.round((1-it.p/it.reg)*100); b+='<span class="badge save">Save '+pct+'%</span>'; }
+  return b?'<div class="badges">'+b+'</div>':'';
+}
+
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  const list=$('#list'); list.innerHTML='';
+  let shown=0;
+  CATS.forEach(cat=>{
+    if(activeCat!=='all' && activeCat!==cat.id) return;
+    const items=ITEMS.filter(it=>it.c===cat.id &&
+      (!q || (it.n+' '+it.d+' '+it.p).toLowerCase().includes(q)))
+      .sort((a,b)=>a.p-b.p);
+    if(!items.length) return;
+    shown+=items.length;
+    const sec=document.createElement('section');
+    sec.innerHTML='<div class="sechead" style="--accent:'+cat.accent+'"><h2 class="cond">'+cat.name+
+      '</h2>'+(cat.sub?'<span class="sub">'+cat.sub+'</span>':'')+'</div>';
+    items.forEach(it=>{
+      const row=document.createElement('div');
+      row.className='item'+(it.coup?' coupon':'')+(it.checked?' checked':'');
+      row.tabIndex=0; row.setAttribute('role','button');
+      row.setAttribute('aria-pressed', it.checked?'true':'false');
+      row.innerHTML='<div class="check">'+(it.checked?'✓':'')+'</div>'+
+        '<div class="info"><div class="name">'+it.n+'</div>'+
+        (it.d?'<div class="detail">'+it.d+'</div>':'')+badgesHTML(it)+'</div>'+
+        '<div class="price cond">'+priceHTML(it)+'</div>';
+      const toggle=()=>{it.checked=!it.checked; render();};
+      row.addEventListener('click',toggle);
+      row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+      sec.appendChild(row);
+    });
+    list.appendChild(sec);
+  });
+  $('#empty').style.display = shown?'none':'block';
+  $('#count').textContent = shown+' deal'+(shown===1?'':'s')+' shown · '+ITEMS.length+' total this week';
+  updateTotal();
+}
+
+function updateTotal(){
+  const picked=ITEMS.filter(i=>i.checked);
+  const sum=picked.reduce((s,i)=>s+i.p,0);
+  $('#tlbl').textContent=picked.length+' item'+(picked.length===1?'':'s')+' on your list';
+  $('#tamt').textContent='$'+sum.toFixed(2);
+  $('#totalbar').classList.toggle('show',picked.length>0);
+}
+
+function buildChips(){
+  const wrap=$('#chips');
+  const all=[{id:'all',name:'All'}].concat(CATS);
+  all.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='chip'+(c.id==='all'?' on':''); b.textContent=c.name;
+    b.addEventListener('click',()=>{
+      activeCat=c.id;
+      wrap.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on'); render();
+    });
+    wrap.appendChild(b);
+  });
+}
+
+$('#q').addEventListener('input',render);
+$('#clear').addEventListener('click',()=>{ITEMS.forEach(i=>i.checked=false);render();});
+buildChips(); render();
+</script>
+</body>
+</html>
